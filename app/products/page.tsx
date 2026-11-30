@@ -9,6 +9,8 @@ import Footer from "@/components/footer"
 import { Search, MessageCircle, Info } from "lucide-react"
 import { categories, allProducts } from "@/lib/products-data"
 
+const PRODUCTS_PER_PAGE = 12
+
 // WhatsApp message handler (pre‑typed structured inquiry including product name)
 const handleOrderRequest = (productName: string) => {
   const whatsappNumber = "+919960560515" // Display form; api.whatsapp.com uses digits only
@@ -41,6 +43,7 @@ const handleOrderRequest = (productName: string) => {
 export default function ProductsPage() {
   const [activeCategory, setActiveCategory] = useState("All Products")
   const [searchTerm, setSearchTerm] = useState("")
+  const [visibleProductCount, setVisibleProductCount] = useState(PRODUCTS_PER_PAGE)
 
   const filteredProducts = allProducts.filter((product) => {
     const matchesCategory = activeCategory === "All Products" || product.category === activeCategory
@@ -50,6 +53,10 @@ export default function ProductsPage() {
       product.category.toLowerCase().includes(searchTerm.toLowerCase())
     return matchesCategory && matchesSearch
   })
+  const visibleProducts = activeCategory === "All Products"
+    ? allProducts.slice(0, visibleProductCount)
+    : filteredProducts.slice(0, visibleProductCount)
+  const visibleProductIds = new Set(visibleProducts.map((product) => product.id))
 
   // Group products by category
   const groupedProducts = categories
@@ -87,7 +94,10 @@ export default function ProductsPage() {
                 type="text"
                 placeholder="Search products by name or composition..."
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value)
+                  setVisibleProductCount(PRODUCTS_PER_PAGE)
+                }}
                 className="w-full pl-12 pr-4 py-3 bg-input border border-border rounded-full focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
               />
             </div>
@@ -101,7 +111,10 @@ export default function ProductsPage() {
               {categories.map((category) => (
                 <button
                   key={category.id}
-                  onClick={() => setActiveCategory(category.name)}
+                  onClick={() => {
+                    setActiveCategory(category.name)
+                    setVisibleProductCount(PRODUCTS_PER_PAGE)
+                  }}
                   className={`px-4 py-2 rounded-full font-medium whitespace-nowrap transition-all duration-300 flex items-center gap-2 ${
                     activeCategory === category.name
                       ? "bg-primary text-primary-foreground shadow-lg scale-105"
@@ -125,7 +138,11 @@ export default function ProductsPage() {
                 {categories
                   .filter((cat) => cat.name !== "All Products")
                   .map((category, idx) => {
-                    const categoryProducts = allProducts.filter((p) => p.category === category.name)
+                    const categoryProducts = allProducts.filter(
+                      (product) => product.category === category.name && visibleProductIds.has(product.id),
+                    )
+                    if (categoryProducts.length === 0) return null
+
                     return (
                       <div key={category.id} className={`animate-fade-in-up stagger-${(idx % 6) + 1}`}>
                         <div className="flex items-center gap-3 mb-6">
@@ -148,6 +165,16 @@ export default function ProductsPage() {
                       </div>
                     )
                   })}
+                {visibleProductCount < allProducts.length && (
+                  <div className="text-center">
+                    <button
+                      onClick={() => setVisibleProductCount((count) => count + PRODUCTS_PER_PAGE)}
+                      className="px-8 py-3 bg-primary text-primary-foreground rounded-lg font-semibold hover:bg-primary/90 transition-all"
+                    >
+                      Show More Products
+                    </button>
+                  </div>
+                )}
               </div>
             ) : (
               // View filtered products
@@ -159,7 +186,7 @@ export default function ProductsPage() {
                 </div>
                 {filteredProducts.length > 0 ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                    {filteredProducts.map((product, idx) => (
+                    {visibleProducts.map((product, idx) => (
                       <ProductCard key={product.id} product={product} delay={idx} onOrderRequest={handleOrderRequest} />
                     ))}
                   </div>
@@ -167,6 +194,16 @@ export default function ProductsPage() {
                   <div className="text-center py-16">
                     <p className="text-xl font-semibold text-foreground mb-2">No products found</p>
                     <p className="text-muted-foreground">Try adjusting your search or filter</p>
+                  </div>
+                )}
+                {visibleProductCount < filteredProducts.length && (
+                  <div className="text-center mt-8">
+                    <button
+                      onClick={() => setVisibleProductCount((count) => count + PRODUCTS_PER_PAGE)}
+                      className="px-8 py-3 bg-primary text-primary-foreground rounded-lg font-semibold hover:bg-primary/90 transition-all"
+                    >
+                      Show More Products
+                    </button>
                   </div>
                 )}
               </>
