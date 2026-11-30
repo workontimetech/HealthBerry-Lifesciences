@@ -92,7 +92,10 @@ export default function ProductsPage() {
                 type="text"
                 placeholder="Search products by name or composition..."
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value)
+                  setVisibleProductCount(PRODUCTS_PER_PAGE)
+                }}
                 className="w-full pl-12 pr-4 py-3 bg-input border border-border rounded-full focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
               />
             </div>
@@ -106,7 +109,10 @@ export default function ProductsPage() {
               {categories.map((category) => (
                 <button
                   key={category.id}
-                  onClick={() => setActiveCategory(category.name)}
+                  onClick={() => {
+                    setActiveCategory(category.name)
+                    setVisibleProductCount(PRODUCTS_PER_PAGE)
+                  }}
                   className={`px-4 py-2 rounded-full font-medium whitespace-nowrap transition-all duration-300 flex items-center gap-2 ${
                     activeCategory === category.name
                       ? "bg-primary text-primary-foreground shadow-lg scale-105"
