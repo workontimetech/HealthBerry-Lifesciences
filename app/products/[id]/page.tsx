@@ -371,6 +371,7 @@ export default function ProductDetailPage() {
                         src={relatedProduct.image}
                         alt={relatedProduct.name}
                         fill
+                        sizes="(max-width: 768px) 50vw, 25vw"
                         className="object-contain p-3"
                       />
                     </div>
