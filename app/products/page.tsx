@@ -53,7 +53,9 @@ export default function ProductsPage() {
       product.category.toLowerCase().includes(searchTerm.toLowerCase())
     return matchesCategory && matchesSearch
   })
-  const visibleProducts = filteredProducts.slice(0, visibleProductCount)
+  const visibleProducts = activeCategory === "All Products"
+    ? allProducts.slice(0, visibleProductCount)
+    : filteredProducts.slice(0, visibleProductCount)
   const visibleProductIds = new Set(visibleProducts.map((product) => product.id))
 
   // Group products by category
@@ -163,7 +165,7 @@ export default function ProductsPage() {
                       </div>
                     )
                   })}
-                {visibleProductCount < filteredProducts.length && (
+                {visibleProductCount < allProducts.length && (
                   <div className="text-center">
                     <button
                       onClick={() => setVisibleProductCount((count) => count + PRODUCTS_PER_PAGE)}
@@ -267,7 +269,6 @@ function ProductCard({
             src={product.image}
             alt={product.name}
             fill
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
             className="object-contain p-4 group-hover:scale-110 transition-transform duration-500"
           />
         </div>
